@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /en/my-projects/
+Disallow: /hi/my-projects/
+Sitemap: https://shubhvivah.example/sitemap.xml

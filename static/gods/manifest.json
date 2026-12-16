@@ -1,0 +1,65 @@
+[
+ {
+  "id": "radhakrishna",
+  "en": "Radha Krishna",
+  "hi": "राधा कृष्ण",
+  "file": "radhakrishna.webp",
+  "thumb": "radhakrishna-thumb.webp"
+ },
+ {
+  "id": "shivparvati",
+  "en": "Shiv Parvati",
+  "hi": "शिव पार्वती",
+  "file": "shivparvati.webp",
+  "thumb": "shivparvati-thumb.webp"
+ },
+ {
+  "id": "ramsita",
+  "en": "Ram Sita",
+  "hi": "राम सीता",
+  "file": "ramsita.webp",
+  "thumb": "ramsita-thumb.webp"
+ },
+ {
+  "id": "ganesh",
+  "en": "Ganesh Ji",
+  "hi": "गणेश जी",
+  "file": "ganesh.webp",
+  "thumb": "ganesh-thumb.webp"
+ },
+ {
+  "id": "vishnu",
+  "en": "Vishnu Lakshmi",
+  "hi": "विष्णु लक्ष्मी",
+  "file": "vishnu.webp",
+  "thumb": "vishnu-thumb.webp"
+ },
+ {
+  "id": "rishi",
+  "en": "Rishi Muni",
+  "hi": "ऋषि मुनि",
+  "file": "rishi.webp",
+  "thumb": "rishi-thumb.webp"
+ },
+ {
+  "id": "devi",
+  "en": "Devi Bride",
+  "hi": "देवी वधू",
+  "file": "devi.webp",
+  "thumb": "devi-thumb.webp"
+ },
+ {
+  "id": "hanuman",
+  "en": "Hanuman Ji",
+  "hi": "हनुमान जी",
+  "file": "hanuman.webp",
+  "thumb": "hanuman-thumb.webp"
+ },
+ {
+  "id": "baraat",
+  "en": "Baraat",
+  "hi": "बारात",
+  "file": "baraat.webp",
+  "thumb": "baraat-thumb.webp"
+ }
+]
