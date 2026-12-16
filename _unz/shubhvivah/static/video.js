@@ -6,6 +6,8 @@ const D = G.SVD, PAL = D.PALMAP, fontStack = D.fontStack, rgba = D.rgba, shade =
 const ORN = D.ORN;
 
 const PH = {
+  sh:['Two hearts, one promise, a lifetime of togetherness.',
+      'दो दिल, एक वादा, और सात जन्मों का साथ।'],
   bl:['With the blessings of the Almighty','॥ श्री गणेशाय नमः ॥'],
   ti:['Wedding Invitation','शुभ विवाह'],
   iv:['Together with their families, invite you to celebrate','सपरिवार आपको सादर आमंत्रित करते हैं'],
@@ -50,9 +52,12 @@ const VT = [
  {id:'haldifilm', n:['Haldi Ceremony Film','हल्दी सेरेमनी फ़िल्म'], pal:'haldi', motif:'marigoldbg', anim:'bloom', trans:'wipe', scenes:['open','cartoon','photo','date','venue','close'], f:{fh:['notoserifdev','cinzel'],fn:['kalam','dancingscript'],fb:['mukta','lora']}},
  {id:'mehndifilm', n:['Mehndi Night Film','मेहंदी नाइट फ़िल्म'], pal:'mehndi', motif:'lattice', anim:'fade', trans:'crossfade', scenes:['open','photo','cartoon','date','venue','close'], f:{fh:['notoserifdev','playfair'],fn:['kalam','parisienne'],fb:['mukta','cormorant']}},
  {id:'engagementfilm', n:['Engagement Film','सगाई फ़िल्म'], pal:'rosegold', motif:'floral', anim:'zoom', trans:'crossfade', scenes:['open','couple','photo','date','venue','close'], f:{fh:['notoserifdev','playfair'],fn:['tiro','allura'],fb:['notoserifdev','librebask']}},
+ {id:'bridegroomfilm', n:['Bride & Groom Intro','वधू और वर परिचय'], pal:'royalred', motif:'palace', anim:'zoom', trans:'crossfade', scenes:['open','bride','groom','shayari','date','close'], f:{fh:['tiro','cinzel'],fn:['tiro','cormorant'],fb:['notoserifdev','librebask']}},
+ {id:'trendingreel', n:['Trending Reel','ट्रेंडिंग रील'], pal:'blackgold', motif:'bokeh', anim:'bloom', trans:'crossfade', scenes:['open','shayari','couple','photo','date','close'], f:{fh:['notosansdev','playfair'],fn:['tiro','allura'],fb:['notoserifdev','cormorant']}},
+ {id:'shayarilove', n:['Shayari Love Story','शायरी लव स्टोरी'], pal:'rosegold', motif:'floral', anim:'fade', trans:'dip', scenes:['open','shayari','cartoon','shayari','date','close'], f:{fh:['notoserifdev','playfair'],fn:['kalam','parisienne'],fb:['mukta','lora']}},
  {id:'receptionfilm', n:['Reception Film','रिसेप्शन फ़िल्म'], pal:'blackgold', motif:'confetti', anim:'track', trans:'dip', scenes:['open','photo','couple','date','venue','close'], f:{fh:['notosansdev','montserrat'],fn:['notosansdev','cinzel'],fb:['hind','poppins']}},
  {id:'baraatfilm', n:['Baraat Film','बारात फ़िल्म'], pal:'marigold', motif:'confetti', anim:'bloom', trans:'wipe', scenes:['open','cartoon','photo','venue','close'], f:{fh:['notosansdev','poppins'],fn:['mukta','dancingscript'],fb:['hind','montserrat']}},
- {id:'shayarifilm', n:['Shayari Film','शायरी फ़िल्म'], pal:'ivory', motif:'sunburst', anim:'fade', trans:'crossfade', scenes:['open','photo','family','date','venue','close'], f:{fh:['notosansdev','playfair'],fn:['notosansdev','librebask'],fb:['hind','lora']}}
+ {id:'shayarifilm', n:['Shayari Film','शायरी फ़िल्म'], pal:'ivory', motif:'sunburst', anim:'fade', trans:'crossfade', scenes:['open','shayari','photo','family','date','close'], f:{fh:['notosansdev','playfair'],fn:['notosansdev','librebask'],fb:['hind','lora']}}
 ];
 
 const SCENES = [
@@ -63,7 +68,10 @@ const SCENES = [
   {k:'venue',  label:['Venue','स्थान'],            dur:2.8},
   {k:'close',  label:['Closing','समापन'],          dur:3.0},
   {k:'photo',  label:['Photo','फोटो'],              dur:3.6},
-  {k:'cartoon',label:['Cartoon couple','कार्टून जोड़ा'], dur:3.4}
+  {k:'cartoon',label:['Cartoon couple','कार्टून जोड़ा'], dur:3.4},
+  {k:'shayari',label:['Shayari','शायरी'], dur:4.2},
+  {k:'bride', label:['Bride intro','वधू परिचय'], dur:3.2},
+  {k:'groom', label:['Groom intro','वर परिचय'], dur:3.2}
 ];
 function defaultScenes(vt) {
   const base = ['open','couple','family','date','venue','close'];
@@ -449,6 +457,77 @@ function scene(c, W, H, vt, p, sc, prog) {
     c.strokeStyle = rgba(P.acc, .85); c.lineWidth = W * .004;
     D.rrect(c, r.x, r.y, r.w, r.h, r.rad); c.stroke();
     txt(c, p.bride + ' & ' + p.groom, cx, r.y + r.h + H * .09, W * .05, fn('en'), '400', P.head, 'center', track);
+  }
+  if (sc.k === 'bride' || sc.k === 'groom') {
+    const isB = sc.k === 'bride';
+    const label = isB ? (p.lang === 'hi' ? 'वधू' : 'The Bride') : (p.lang === 'hi' ? 'वर' : 'The Groom');
+    const nm = isB ? ((p.lang !== 'en' && p.bride_hi) ? p.bride_hi : p.bride)
+                   : ((p.lang !== 'en' && p.groom_hi) ? p.groom_hi : p.groom);
+    const F = vt.f || {}, fnF = F.fn || ['tiro', 'allura'], fhF = F.fh || fnF;
+    const a = Math.min(1, prog * 2.2);
+    c.globalAlpha = a;
+    c.textAlign = 'center';
+    c.fillStyle = rgba(P.acc, .9);
+    c.font = '400 ' + (W * .028) + 'px ' + fontStack(fhF[1], 'en');
+    c.fillText(label.toUpperCase(), W / 2, H * .40 + (1 - a) * H * .02);
+    c.fillStyle = P.head;
+    c.font = '600 ' + (W * .085) + 'px ' + fontStack(fnF[0], 'hi');
+    c.fillText(nm, W / 2, H * .50 + (1 - a) * H * .03);
+    c.strokeStyle = rgba(P.acc, .75); c.lineWidth = W * .0022;
+    const rw = W * .16 * a;
+    c.beginPath(); c.moveTo(W / 2 - rw, H * .545); c.lineTo(W / 2 + rw, H * .545); c.stroke();
+    c.globalAlpha = Math.max(0, Math.min(1, (prog - .35) / .4));
+    c.fillStyle = P.ink; c.font = '400 ' + (W * .030) + 'px ' + fontStack((F.fb || fnF)[1], 'en');
+    c.fillText(isB ? (p.msg ? '' : '') : '', W / 2, H * .60);
+    c.globalAlpha = 1;
+  }
+  if (sc.k === 'shayari') {
+    const line = (p.shayari || '').trim() || (p.lang === 'hi' ? PH.sh[1] : PH.sh[0]);
+    const F = vt.f || {};
+    const fbF = F.fb || ['notoserifdev', 'cormorant'];
+    const fnF = F.fn || fbF;
+    const fam = fontStack(fbF[0], 'hi');
+    const size = W * .052, maxW = W * .74, lh = size * 1.5;
+    c.font = '400 ' + size + 'px ' + fam;
+    const words = line.split(/\s+/), lines = [];
+    let cur = '';
+    words.forEach(w => {
+      const test = cur ? cur + ' ' + w : w;
+      if (c.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; } else cur = test;
+    });
+    if (cur) lines.push(cur);
+    const blockH = lines.length * lh;
+    const y0 = H * .46 - blockH / 2;
+    /* soft panel behind the couplet */
+    const g = c.createLinearGradient(0, y0 - H * .07, 0, y0 + blockH + H * .05);
+    g.addColorStop(0, rgba(P.b2, 0)); g.addColorStop(.5, rgba(P.b2, .55)); g.addColorStop(1, rgba(P.b2, 0));
+    c.fillStyle = g; c.fillRect(0, y0 - H * .07, W, blockH + H * .12);
+    /* opening quote */
+    c.globalAlpha = Math.min(1, prog * 3);
+    c.fillStyle = rgba(P.acc, .55);
+    c.font = '600 ' + (W * .10) + 'px ' + fontStack('cormorant', 'en');
+    c.textAlign = 'center'; c.fillText('“', W * .16, y0 - H * .005);
+    /* lines reveal one after another */
+    lines.forEach((ln, i) => {
+      const a = Math.max(0, Math.min(1, (prog - i * .12) / .35));
+      if (a <= 0) return;
+      c.globalAlpha = a;
+      c.fillStyle = i === lines.length - 1 ? P.head : P.ink;
+      c.font = '400 ' + size + 'px ' + fam;
+      c.textAlign = 'center';
+      c.fillText(ln, W / 2, y0 + lh * (i + .8) + (1 - a) * H * .02);
+    });
+    /* gold rule that grows from the middle */
+    const rw = W * .22 * Math.min(1, prog * 2);
+    c.globalAlpha = Math.min(1, prog * 2); c.strokeStyle = rgba(P.acc, .8); c.lineWidth = W * .0022;
+    c.beginPath(); c.moveTo(W / 2 - rw, y0 + blockH + H * .035); c.lineTo(W / 2 + rw, y0 + blockH + H * .035); c.stroke();
+    /* couple names under the rule */
+    c.globalAlpha = Math.max(0, Math.min(1, (prog - .5) / .4));
+    c.fillStyle = P.head; c.font = '600 ' + (W * .034) + 'px ' + fontStack(fnF[0], 'hi');
+    const nm = (p.bride_hi && p.lang !== 'en' ? p.bride_hi : p.bride) + '  ·  ' +
+               (p.groom_hi && p.lang !== 'en' ? p.groom_hi : p.groom);
+    c.fillText(nm, W / 2, y0 + blockH + H * .095);
+    c.globalAlpha = 1;
   }
   if (sc.k === 'cartoon') {
     /* beats: walk in -> namaste -> garland -> hearts */

@@ -1100,7 +1100,13 @@ const TPL_TABLE = [
  ['engagement','Engagement','सगाई','ceremony','rosegold','arch','floral','flourish',LUX],
  ['reception','Reception','रिसेप्शन','ceremony','blackgold','band','confetti','line',CRE2],
  ['shayricard','Shayari Card','शायरी कार्ड','ceremony','ivory','editorial','sunburst','none',MIN2],
- ['haldigarden','Haldi Garden','हल्दी गार्डन','ceremony','marigold','topbottom','rangoli','scallop',TRA]
+ ['haldigarden','Haldi Garden','हल्दी गार्डन','ceremony','marigold','topbottom','rangoli','scallop',TRA],
+ ['tilak','Tilak Ceremony','तिलक समारोह','ceremony','burgundy','panel','kalash','double',TRA],
+ ['roka','Roka Ceremony','रोका समारोह','ceremony','champagne','band','chain','line',ROY],
+ ['ganeshsthapana','Ganesh Sthapana','गणेश स्थापना','devotional','haldi','stack','om','scallop',TRA],
+ ['varmala','Varmala','वरमाला','ceremony','rosegold','arch','floral','flourish',FLO],
+ ['vidaai','Vidaai','विदाई','ceremony','sand','editorial','wash','line',MIN2],
+ ['grihapravesh','Griha Pravesh','गृह प्रवेश','ceremony','mehndi','stack','temple','double',TRA]
 ];
 const TEMPLATES = TPL_TABLE.map((t, i) => ({
   idx: i, id: t[0], n: [t[1], t[2]], coll: t[3], pal: t[4], lay: t[5], orn: t[6], fr: t[7],

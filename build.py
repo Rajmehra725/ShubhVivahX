@@ -11,12 +11,12 @@ VER = "3"
 R = pathlib.Path(__file__).parent
 OUT = R / "dist"
 SL = {"home": "", "templates": "templates/", "vtemplates": "video-templates/", "card": "card-maker/", "video": "video-maker/", "audio": "audio-extract/", 
-      "studio3d": "3d-studio/", "projects": "my-projects/", "about": "about/", "contact": "contact/", "blog": "blog/"}
+      "studio3d": "3d-studio/", "website": "wedding-website/", "projects": "my-projects/", "about": "about/", "contact": "contact/", "blog": "blog/"}
 K = list(SL)
 
 L = {
 "en": dict(name="ShubhVivah", other="hi", sw="हिन्दी",
- nav=["Home", "Card Templates", "Video Templates", "3D Studio", "My Projects"],
+ nav=["Home", "Card Templates", "Video Templates", "3D Studio", "Wedding Website", "My Projects"],
  p={
   "home": ("ShubhVivah – Wedding Invitation Card & Video Studio",
            "Design a premium Hindi, English or bilingual wedding invitation in minutes. 54 designer templates, photo cards, PNG/JPEG export and animated videos. Free, no login.",
@@ -40,6 +40,9 @@ L = {
   "studio3d": ("3D Wedding Video Studio – Cartoon 3D | ShubhVivah",
                "Build a 3D cartoon wedding invitation video in your browser: characters, outfits, jewellery, mandap, animation, camera and 1080p export.",
                "3D wedding studio", "Cartoon 3D characters, a mandap, fairy lights and petals — record a 1080p invitation video right here, no install."),
+  "website": ("Free Wedding Website Maker – countdown, events & QR | ShubhVivah",
+              "Build a one-page wedding invitation website with a live countdown, every event, venue map and a QR code. Download the page as a single HTML file.",
+              "Wedding website maker", "Fill the details once — get a ready invitation page with countdown, events, venue map and QR. Download it as one HTML file."),
   "projects": ("My Projects | ShubhVivah", "Your saved invitations, stored on this device only.",
                "My projects", "Saved on this device only. Export a JSON backup to keep them safe."),
   "about": ("About ShubhVivah", "ShubhVivah helps families design elegant Indian wedding invitations without a designer.",
@@ -104,7 +107,7 @@ L = {
    s3dText="Name text on scene", s3dPetals="Falling petals", s3dFormat="Video format", s3dDur="Length",
    s3dRecord="Record 3D video",
    addScene="Add a scene", addScenePick="Pick a scene to add…",
-   shayari="Shayari (fills the message)", shayariNone="Choose a shayari…",
+   shayari="Shayari (fills the message)", shayariTitle="Shayari on screen", shayariText="Couplet shown in the video", shayariNone="Choose a shayari…",
    musicVol="Music volume", audioOk="audio included", audioMissing="no audio track", godArt="Devotional artwork", godNone="None (use motifs only)", cutTol="Background tolerance", cutBg="Remove background", cutHint="Works best on photos with a plain or studio backdrop. Raise the tolerance if edges remain, lower it if the subject gets eaten.",
    cutNoPhoto="Add a photo first.", cutWorking="Cutting out the background…", cutDone="Background removed — the photo now has a transparent background.",
    cutFail="Could not process this photo in the browser.",
@@ -127,7 +130,7 @@ L = {
  blog=["How to word a Hindi wedding invitation", "Haldi, Mehndi and Sangeet invite ideas", "Choosing colours for a royal wedding card",
        "Photo invitations: what to wear and which frame", "Save-the-date or full invitation? A simple guide"]),
 "hi": dict(name="ShubhVivah", other="en", sw="English",
- nav=["होम", "कार्ड टेम्पलेट", "वीडियो टेम्पलेट", "3D स्टूडियो", "मेरे प्रोजेक्ट"],
+ nav=["होम", "कार्ड टेम्पलेट", "वीडियो टेम्पलेट", "3D स्टूडियो", "वेडिंग वेबसाइट", "मेरे प्रोजेक्ट"],
  p={
   "home": ("ShubhVivah – शादी का कार्ड और वीडियो स्टूडियो",
            "मिनटों में हिन्दी, English या दोनों में प्रीमियम शादी का निमंत्रण बनाएं। 54 डिज़ाइनर टेम्पलेट, फोटो कार्ड, PNG/JPEG और एनिमेटेड वीडियो। मुफ़्त, बिना लॉगिन।",
@@ -151,6 +154,9 @@ L = {
   "studio3d": ("3D वेडिंग वीडियो स्टूडियो – कार्टून 3D | ShubhVivah",
                "ब्राउज़र में 3D कार्टून शादी निमंत्रण वीडियो बनाएं: किरदार, कपड़े, गहने, मंडप, एनिमेशन, कैमरा और 1080p एक्सपोर्ट।",
                "3D वेडिंग स्टूडियो", "कार्टून 3D किरदार, मंडप, फ़ेयरी लाइट और फूल — 1080p निमंत्रण वीडियो यहीं रिकॉर्ड करें, कुछ इंस्टॉल किए बिना।"),
+  "website": ("मुफ़्त वेडिंग वेबसाइट मेकर – काउंटडाउन, इवेंट और QR | ShubhVivah",
+              "एक पेज की शादी निमंत्रण वेबसाइट बनाएं — लाइव काउंटडाउन, सारे इवेंट, नक्शा और QR कोड। पूरा पेज एक HTML फ़ाइल में डाउनलोड करें।",
+              "वेडिंग वेबसाइट मेकर", "एक बार जानकारी भरें — काउंटडाउन, इवेंट, नक्शा और QR वाला निमंत्रण पेज तैयार। एक HTML फ़ाइल में डाउनलोड करें।"),
   "projects": ("मेरे प्रोजेक्ट | ShubhVivah", "आपके सेव किए हुए निमंत्रण, सिर्फ़ इसी डिवाइस पर।",
                "मेरे प्रोजेक्ट", "सिर्फ़ इसी डिवाइस पर सेव होते हैं। बैकअप के लिए JSON एक्सपोर्ट करें।"),
   "about": ("ShubhVivah के बारे में", "ShubhVivah परिवारों को बिना डिज़ाइनर सुंदर भारतीय शादी निमंत्रण बनाने में मदद करता है।",
@@ -215,7 +221,7 @@ L = {
    s3dText="सीन पर नाम", s3dPetals="गिरते फूल", s3dFormat="वीडियो फ़ॉर्मैट", s3dDur="लंबाई",
    s3dRecord="3D वीडियो रिकॉर्ड करें",
    addScene="सीन जोड़ें", addScenePick="जोड़ने के लिए सीन चुनें…",
-   shayari="शायरी (संदेश में भर जाएगी)", shayariNone="शायरी चुनें…",
+   shayari="शायरी (संदेश में भर जाएगी)", shayariTitle="स्क्रीन पर शायरी", shayariText="वीडियो में दिखने वाली शायरी", shayariNone="शायरी चुनें…",
    musicVol="संगीत की आवाज़", audioOk="ऑडियो शामिल", audioMissing="ऑडियो ट्रैक नहीं", godArt="भक्ति चित्र", godNone="कोई नहीं (सिर्फ़ सजावट)", cutTol="बैकग्राउंड सहनशीलता", cutBg="बैकग्राउंड हटाएं", cutHint="सादे या स्टूडियो बैकग्राउंड वाली फोटो पर सबसे अच्छा काम करता है। किनारे बचें तो सहनशीलता बढ़ाएं, विषय कटने लगे तो घटाएं।",
    cutNoPhoto="पहले फोटो जोड़ें।", cutWorking="बैकग्राउंड हटाया जा रहा है…", cutDone="बैकग्राउंड हट गया — अब फोटो पारदर्शी है।",
    cutFail="यह फोटो ब्राउज़र में प्रोसेस नहीं हो सकी।",
@@ -241,7 +247,7 @@ L = {
        "सेव-द-डेट या पूरा निमंत्रण? आसान गाइड"]),
 }
 
-BASE_T = """<!doctype html><html lang="{{lang}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{t}}</title><meta name="description" content="{{d}}">{% if noindex %}<meta name="robots" content="noindex">{% endif %}<link rel="canonical" href="{{url}}">{% for l,u in alts %}<link rel="alternate" hreflang="{{l}}" href="{{u}}">{% endfor %}<meta property="og:title" content="{{t}}"><meta property="og:description" content="{{d}}"><meta property="og:type" content="website"><meta property="og:url" content="{{url}}"><meta name="theme-color" content="#5E1624"><link rel="icon" href="{{root}}static/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{{root}}static/img/apple-touch-icon.png"><link rel="manifest" href="{{root}}static/manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="{{root}}static/img/icon-192.png"><meta name="apple-mobile-web-app-title" content="ShubhVivah"><meta property="og:image" content="{{ogimg}}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="ShubhVivah"><meta property="og:locale" content="{{oglocale}}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{{t}}"><meta name="twitter:description" content="{{d}}"><meta name="twitter:image" content="{{ogimg}}"><link rel="stylesheet" href="{{root}}static/fonts.css?v={{ver}}"><link rel="stylesheet" href="{{root}}static/style.css?v={{ver}}">{% if ld %}<script type="application/ld+json">{{ld|safe}}</script>{% endif %}</head><body data-page="{{k}}"><header><a class="logo" href="{{root}}{{lang}}/"><svg class="mark" viewBox="0 0 96 96" width="34" height="34" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6DFA6"/><stop offset=".5" stop-color="#C49A3C"/><stop offset="1" stop-color="#8F6B1E"/></linearGradient></defs><path d="M14 84V40a34 34 0 0 1 68 0v44" fill="none" stroke="url(#lg)" stroke-width="3.2"/><path d="M22 84V42a26 26 0 0 1 52 0v42" fill="none" stroke="url(#lg)" stroke-width="1.2" opacity=".75"/><path d="M48 14c3 4 6 6 6 10a6 6 0 0 1-12 0c0-4 3-6 6-10z" fill="url(#lg)"/><text x="48" y="70" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-size="34" font-weight="600" fill="url(#lg)">SV</text><circle cx="20" cy="84" r="2.6" fill="url(#lg)"/><circle cx="76" cy="84" r="2.6" fill="url(#lg)"/></svg>{{c.name}}</a><nav>{% for key,n in navs %}<a href="{{root}}{{lang}}/{{key}}"{% if key==cur %} aria-current="page"{% endif %}>{{n}}</a>{% endfor %}<a class="sw" href="{{root}}{{c.other}}/{{slug}}">{{c.sw}}</a></nav></header><main>{{body|safe}}</main><footer><div class="author"><img src="{{root}}{{photo}}" alt="{{aname}}" width="72" height="72" loading="lazy"><div><b>{{aname}}</b><span>{{arole}}</span><span>{{aaddr}}</span><span><a href="tel:{{aphone_raw}}">{{aphone}}</a> · <a href="mailto:{{aemail}}">{{aemail}}</a></span></div></div><nav class="fn"><a href="{{root}}{{lang}}/card-maker/">{{c.nav[1]}}</a><a href="{{root}}{{lang}}/video-maker/">{{c.nav[2]}}</a><a href="{{root}}{{lang}}/audio-extract/">{{c.ui["audioTrack"]}}</a><a href="{{root}}{{lang}}/about/">About</a><a href="{{root}}{{lang}}/contact/">Contact</a><a href="{{root}}{{lang}}/blog/">Blog</a></nav><p>© ShubhVivah · <span class="ver">v{{ver}}</span></p></footer><script>window.SV={"lang":"{{lang}}","root":"{{root}}","api":"{{api}}","U":{{ui|safe}},"L":{{js|safe}}}</script><script src="{{root}}static/designs.js?v={{ver}}"></script><script src="{{root}}static/video.js?v={{ver}}"></script><script src="{{root}}static/audio.js?v={{ver}}"></script><script src="{{root}}static/cutout.js?v={{ver}}"></script><script src="{{root}}static/pdf.js?v={{ver}}"></script><script src="{{root}}static/qr.js?v={{ver}}"></script><script src="{{root}}static/three.min.js?v={{ver}}"></script><script src="{{root}}static/studio3d.js?v={{ver}}"></script><script src="{{root}}static/analytics.js?v={{ver}}" defer></script><script src="{{root}}static/app.js?v={{ver}}"></script></body></html>"""
+BASE_T = """<!doctype html><html lang="{{lang}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{t}}</title><meta name="description" content="{{d}}">{% if noindex %}<meta name="robots" content="noindex">{% endif %}<link rel="canonical" href="{{url}}">{% for l,u in alts %}<link rel="alternate" hreflang="{{l}}" href="{{u}}">{% endfor %}<meta property="og:title" content="{{t}}"><meta property="og:description" content="{{d}}"><meta property="og:type" content="website"><meta property="og:url" content="{{url}}"><meta name="theme-color" content="#5E1624"><link rel="icon" href="{{root}}static/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{{root}}static/img/apple-touch-icon.png"><link rel="manifest" href="{{root}}static/manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="{{root}}static/img/icon-192.png"><meta name="apple-mobile-web-app-title" content="ShubhVivah"><meta property="og:image" content="{{ogimg}}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="ShubhVivah"><meta property="og:locale" content="{{oglocale}}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{{t}}"><meta name="twitter:description" content="{{d}}"><meta name="twitter:image" content="{{ogimg}}"><link rel="stylesheet" href="{{root}}static/fonts.css?v={{ver}}"><link rel="stylesheet" href="{{root}}static/style.css?v={{ver}}">{% if ld %}<script type="application/ld+json">{{ld|safe}}</script>{% endif %}</head><body data-page="{{k}}"><header><a class="logo" href="{{root}}{{lang}}/"><svg class="mark" viewBox="0 0 96 96" width="34" height="34" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6DFA6"/><stop offset=".5" stop-color="#C49A3C"/><stop offset="1" stop-color="#8F6B1E"/></linearGradient></defs><path d="M14 84V40a34 34 0 0 1 68 0v44" fill="none" stroke="url(#lg)" stroke-width="3.2"/><path d="M22 84V42a26 26 0 0 1 52 0v42" fill="none" stroke="url(#lg)" stroke-width="1.2" opacity=".75"/><path d="M48 14c3 4 6 6 6 10a6 6 0 0 1-12 0c0-4 3-6 6-10z" fill="url(#lg)"/><text x="48" y="70" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-size="34" font-weight="600" fill="url(#lg)">SV</text><circle cx="20" cy="84" r="2.6" fill="url(#lg)"/><circle cx="76" cy="84" r="2.6" fill="url(#lg)"/></svg>{{c.name}}</a><nav>{% for key,n in navs %}<a href="{{root}}{{lang}}/{{key}}"{% if key==cur %} aria-current="page"{% endif %}>{{n}}</a>{% endfor %}<a class="sw" href="{{root}}{{c.other}}/{{slug}}">{{c.sw}}</a></nav></header><main>{{body|safe}}</main><footer><div class="author"><img src="{{root}}{{photo}}" alt="{{aname}}" width="72" height="72" loading="lazy"><div><b>{{aname}}</b><span>{{arole}}</span><span>{{aaddr}}</span><span><a href="tel:{{aphone_raw}}">{{aphone}}</a> · <a href="mailto:{{aemail}}">{{aemail}}</a></span></div></div><nav class="fn"><a href="{{root}}{{lang}}/card-maker/">{{c.nav[1]}}</a><a href="{{root}}{{lang}}/video-maker/">{{c.nav[2]}}</a><a href="{{root}}{{lang}}/audio-extract/">{{c.ui["audioTrack"]}}</a><a href="{{root}}{{lang}}/about/">About</a><a href="{{root}}{{lang}}/contact/">Contact</a><a href="{{root}}{{lang}}/blog/">Blog</a></nav><p class="tag">Har Shubh Shuruaat, Ab Digital Andaaz Mein.</p><p>© ShubhVivah · <span class="ver">v{{ver}}</span></p></footer><script>window.SV={"lang":"{{lang}}","root":"{{root}}","api":"{{api}}","U":{{ui|safe}},"L":{{js|safe}}}</script><script src="{{root}}static/designs.js?v={{ver}}"></script><script src="{{root}}static/video.js?v={{ver}}"></script><script src="{{root}}static/audio.js?v={{ver}}"></script><script src="{{root}}static/cutout.js?v={{ver}}"></script><script src="{{root}}static/pdf.js?v={{ver}}"></script><script src="{{root}}static/qr.js?v={{ver}}"></script><script src="{{root}}static/three.min.js?v={{ver}}"></script><script src="{{root}}static/studio3d.js?v={{ver}}"></script><script src="{{root}}static/analytics.js?v={{ver}}" defer></script><script src="{{root}}static/app.js?v={{ver}}"></script></body></html>"""
 
 
 PROFILE = dict(name="Raj Mehra", role_en="Professional Software Engineer", role_hi="प्रोफेशनल सॉफ्टवेयर इंजीनियर",
@@ -274,11 +280,9 @@ def body(lang, k):
     if k == "home":
         a = c["cta"]
         hi = lang == "hi"
-        hero_h = "Har Shubh Avsar, Ek Khoobsurat Yaad." if not hi else "हर शुभ अवसर, एक खूबसूरत याद।"
-        sub = ("Create beautiful Indian wedding invitations, cards and videos — free, in your browser. "
-               "83 card designs, 39 video templates, a 3D cartoon studio, devotional artwork, audio and QR.") if not hi else \
-              ("सुंदर भारतीय शादी के कार्ड और वीडियो बनाएं — मुफ़्त, अपने ब्राउज़र में। "
-               "83 कार्ड डिज़ाइन, 39 वीडियो टेम्पलेट, 3D कार्टून स्टूडियो, भक्ति चित्र, ऑडियो और QR।")
+        hero_h = "Har Shubh Shuruaat, Ab Digital Andaaz Mein." if not hi else "हर शुभ शुरुआत, अब डिजिटल अंदाज़ में।"
+        sub = ("Create beautiful wedding invitations, cinematic videos, 3D characters and unforgettable wedding memories.") if not hi else \
+              ("सुंदर शादी के कार्ड, सिनेमैटिक वीडियो, 3D किरदार और यादगार पल — सब एक जगह, मुफ़्त।")
         eyebrow = "Free · No login · Nothing uploaded" if not hi else "मुफ़्त · बिना लॉगिन · कुछ अपलोड नहीं"
         stats = ([("83", "card designs"), ("39", "video templates"), ("9", "devotional artworks"),
                   ("3", "studios: card · video · 3D")] if not hi else
@@ -297,29 +301,49 @@ def body(lang, k):
                 [("रॉयल और महल", "templates/"), ("फूल और पेस्टल", "templates/"),
                  ("सभी रस्में", "templates/"), ("भक्ति", "templates/"), ("फोटो कार्ड", "templates/"),
                  ("वीडियो फ़िल्म", "video-templates/")])
-        h = ('<section class="hero"><p class="eyebrow">%s</p><h1 class="display">%s</h1><p class="sub">%s</p>'
-             '<div class="bt c"><a class="btn" href="%scard-maker/">%s</a>'
-             '<a class="btn alt" href="%svideo-maker/">%s</a>'
-             '<a class="btn alt" href="%s3d-studio/">%s</a></div>'
-             '<div class="stats">%s</div></section>'
-             '<div id="teaser" class="grid teaser"></div>'
-             '<section class="steps"><h2>%s</h2><div class="stepgrid">%s</div></section>'
-             '<section class="cats"><h2>%s</h2><div class="chips">%s</div></section>'
-             '<section class="ft">%s</section>'
-             '<section class="faq"><h2>%s</h2>%s</section>') % (
-            eyebrow, hero_h, sub,
-            r, a[0], r, a[1], r, ("3D studio" if not hi else "3D स्टूडियो"),
-            "".join('<div><b>%s</b><span>%s</span></div>' % (n, t) for n, t in stats),
-            ("How it works" if not hi else "कैसे बनता है"),
-            "".join('<div class="step"><i>%d</i><h3>%s</h3><p>%s</p></div>' % (i + 1, t, d) for i, (t, d) in enumerate(steps)),
-            ("Wedding categories" if not hi else "शादी की श्रेणियाँ"),
-            "".join('<a class="chip" href="%s%s">%s</a>' % (r, u, t) for t, u in cats),
-            "".join("<div><h2>%s</h2><p>%s</p></div>" % x for x in c["feat"]),
-            ("FAQ" if not hi else "सवाल-जवाब"),
-            "".join("<details><summary>%s</summary><p>%s</p></details>" % x for x in c["faq"]))
-        return h
+        rituals = (["Engagement", "Ring ceremony", "Haldi", "Mehndi", "Sangeet", "Tilak", "Roka",
+                    "Ganesh Sthapana", "Varmala", "Reception", "Vidaai", "Griha Pravesh"] if not hi else
+                   ["सगाई", "रिंग सेरेमनी", "हल्दी", "मेहंदी", "संगीत", "तिलक", "रोका", "गणेश स्थापना",
+                    "वरमाला", "रिसेप्शन", "विदाई", "गृह प्रवेश"])
+        social = (["Instagram story 1080x1920", "Instagram post 1080x1350", "WhatsApp card 1080x1350",
+                   "Square post 1080x1080", "A5 print 1240x1748"] if not hi else
+                  ["इंस्टाग्राम स्टोरी 1080x1920", "इंस्टाग्राम पोस्ट 1080x1350", "व्हाट्सऐप कार्ड 1080x1350",
+                   "स्क्वायर पोस्ट 1080x1080", "A5 प्रिंट 1240x1748"])
+        p = []
+        p.append('<section class="hero"><p class="eyebrow">' + eyebrow + '</p>')
+        p.append('<h1 class="display">' + hero_h + '</h1>')
+        p.append('<p class="sub">' + sub + '</p>')
+        p.append('<div class="bt c">')
+        p.append('<a class="btn" href="' + r + 'card-maker/">' + a[0] + '</a>')
+        p.append('<a class="btn alt" href="' + r + 'video-maker/">' + a[1] + '</a>')
+        p.append('<a class="btn alt" href="' + r + '3d-studio/">' + ("3D studio" if not hi else "3D स्टूडियो") + '</a>')
+        p.append('</div><div class="stats">')
+        p.append("".join('<div><b>' + n + '</b><span>' + t + '</span></div>' for n, t in stats))
+        p.append('</div></section><div id="teaser" class="grid teaser"></div>')
+        p.append('<section class="steps"><h2>' + ("How it works" if not hi else "कैसे बनता है") + '</h2><div class="stepgrid">')
+        p.append("".join('<div class="step"><i>' + str(i + 1) + '</i><h3>' + t + '</h3><p>' + d + '</p></div>'
+                         for i, (t, d) in enumerate(steps)))
+        p.append('</div></section>')
+        p.append('<section class="cats"><h2>' + ("Wedding categories" if not hi else "शादी की श्रेणियाँ") + '</h2><div class="chips">')
+        p.append("".join('<a class="chip" href="' + r + u + '">' + t + '</a>' for t, u in cats))
+        p.append('</div></section>')
+        p.append('<section class="cats"><h2>' + ("Wedding rituals" if not hi else "शादी की रस्में") + '</h2><div class="chips">')
+        p.append("".join('<a class="chip" href="' + r + 'templates/">' + t + '</a>' for t in rituals))
+        p.append('</div></section>')
+        p.append('<section class="ft">')
+        p.append("".join("<div><h2>" + t + "</h2><p>" + d + "</p></div>" for t, d in c["feat"]))
+        p.append('</section>')
+        p.append('<section class="cats"><h2>' + ("Social media sizes" if not hi else "सोशल मीडिया साइज़") + '</h2><div class="chips">')
+        p.append("".join('<a class="chip" href="' + r + 'card-maker/">' + t + '</a>' for t in social))
+        p.append('</div></section>')
+        p.append('<section class="faq"><h2>' + ("FAQ" if not hi else "सवाल-जवाब") + '</h2>')
+        p.append("".join("<details><summary>" + q + "</summary><p>" + a2 + "</p></details>" for q, a2 in c["faq"]))
+        p.append('</section>')
+        return "".join(p)
     if k == "templates":
         return h + '<div id="filters" class="filters"></div><div id="grid" class="grid"></div>'
+    if k == "website":
+        return h + '<div id="wsite"></div>'
     if k == "studio3d":
         return h + ('<div class="ed s3dwrap"><div class="cvw">'
                     '<canvas id="s3d" width="1080" height="1920"></canvas>'
@@ -372,20 +396,17 @@ def body(lang, k):
                   "Pillow", "SEO", "UI/UX"] if not hi else ["Python", "Jinja2", "JavaScript", "Canvas API",
                   "Web Audio", "MediaRecorder", "Pillow", "SEO", "UI/UX"]
         rt = "../" * (1 + SL[k].count("/"))
-        return h + ('<section class="profile">'
-                    '<img src="%s%s" alt="%s" width="168" height="168" loading="lazy">'
-                    '<div class="pinfo"><h2>%s</h2><p class="role">%s</p><p class="addr">%s</p>'
-                    '<p class="bio">%s</p>'
-                    '<div class="chips-skill">%s</div>'
-                    '<div class="bt"><a class="btn" href="mailto:%s">%s</a>'
-                    '<a class="btn alt" href="tel:%s">%s</a>'
-                    '<a class="btn alt" href="https://wa.me/%s">WhatsApp</a></div></div></section>'
-                    '<section class="ft">%s</section>'
-                    % (rt, pr["photo"], pr["name"], pr["name"], role, addr, bio,
-                       "".join('<span class="chip-skill">%s</span>' % x for x in skills),
-                       pr["email"], pr["email"], pr["phone_raw"], pr["phone"],
-                       pr["phone_raw"].lstrip("+"),
-                       "".join("<div><h2>%s</h2><p>%s</p></div>" % x for x in c["feat"])))
+        out = '<section class="profile">'
+        out += '<img src="' + rt + pr["photo"] + '" alt="' + pr["name"] + '" width="168" height="168" loading="lazy">'
+        out += '<div class="pinfo"><h2>' + pr["name"] + '</h2><p class="role">' + role + '</p>'
+        out += '<p class="addr">' + addr + '</p><p class="bio">' + bio + '</p>'
+        out += '<div class="chips-skill">' + "".join('<span class="chip-skill">' + x + '</span>' for x in skills) + '</div>'
+        out += '<div class="bt"><a class="btn" href="mailto:' + pr["email"] + '">' + pr["email"] + '</a>'
+        out += '<a class="btn alt" href="tel:' + pr["phone_raw"] + '">' + pr["phone"] + '</a>'
+        out += '<a class="btn alt" href="https://wa.me/' + pr["phone_raw"].lstrip("+") + '">WhatsApp</a></div>'
+        out += '</div></section>'
+        out += '<section class="ft">' + "".join("<div><h2>" + t + "</h2><p>" + d + "</p></div>" for t, d in c["feat"]) + '</section>'
+        return h + out
     return h
 
 
@@ -411,7 +432,7 @@ def main():
             ld = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)
             html = tpl.render(lang=lang, t=t, d=d, h1=h1, lead=lead, url=url, k=k, noindex=(k == "projects"),
                               ld=ld, c=c, root=root, slug=slug, cur=SL[k], ver=VER,
-                              navs=list(zip([SL["home"], SL["templates"], SL["vtemplates"], SL["studio3d"], SL["projects"]], c["nav"])), body=body(lang, k), api=os.environ.get("SV_API", ""),
+                              navs=list(zip([SL["home"], SL["templates"], SL["vtemplates"], SL["studio3d"], SL["website"], SL["projects"]], c["nav"])), body=body(lang, k), api=os.environ.get("SV_API", ""),
                               ui=json.dumps(c["ui"], ensure_ascii=False),
                               ogimg="%s/static/img/og.png" % BASE, oglocale="hi_IN" if lang == "hi" else "en_IN",
                               photo=PROFILE["photo"], aname=PROFILE["name"],

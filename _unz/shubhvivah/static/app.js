@@ -63,6 +63,7 @@ function norm(o) {
   d.god = GODS.some(g => g[0] === q.god) ? q.god : '';
   d.godSrc = godSrc(d.god);
   d.audioLib = typeof q.audioLib === 'string' ? q.audioLib.slice(0, 40) : '';
+  d.shayari = typeof q.shayari === 'string' ? q.shayari.slice(0, 300) : '';
   d.audioVol = Math.min(100, Math.max(0, +q.audioVol || 0)) || 100;
   d.photos = Array.isArray(q.photos) ? q.photos.filter(x => typeof x === 'string' && x.startsWith('data:image')).slice(0, 6) : [];
   d.scenes = Array.isArray(q.scenes) && q.scenes.length
@@ -271,6 +272,10 @@ function panelHTMLVideo() {
   <label class="fld">${L('msg')}<textarea data-k="msg" rows="2">${esc(p.msg)}</textarea></label>
 </section>
 
+<section class="sec"><h2>${L('shayariTitle')}</h2>
+  <label class="fld">${L('shayari')}<select id="shayari">${shayariOpts()}</select></label>
+  <label class="fld">${L('shayariText')}<textarea id="shayaritxt" rows="3">${esc(p.shayari || '')}</textarea></label>
+</section>
 <section class="sec"><h2>${L('scenes')}</h2>
   <ul id="scenelist" class="elist"></ul>
   <label class="fld">${L('addScene')}<select id="addscene"><option value="">${L('addScenePick')}</option>${VD.SCENES.map(sc => '<option value="' + sc.k + '">' + sc.label[SV.lang === 'hi' ? 1 : 0] + '</option>').join('')}</select></label>
@@ -521,11 +526,19 @@ function editor(isV) {
   };
   if ($('#shayari')) $('#shayari').addEventListener('change', e => {
     const i = +e.target.value;
-    if (!isNaN(i) && SHAYARI[i]) {
-      p.msg = SHAYARI[i][SV.lang === 'hi' ? 0 : 1];
-      const ta = $('[data-k="msg"]'); if (ta) ta.value = p.msg;
-      commit(true); drawStatic(cv);
+    if (isNaN(i) || !SHAYARI[i]) return;
+    const txt = SHAYARI[i][SV.lang === 'hi' ? 0 : 1];
+    if (isV) {
+      p.shayari = txt;
+      const ta = $('#shayaritxt'); if (ta) ta.value = txt;
+    } else {
+      p.msg = txt;
+      const ta = $('[data-k="msg"]'); if (ta) ta.value = txt;
     }
+    commit(true); drawStatic(cv);
+  });
+  if ($('#shayaritxt')) $('#shayaritxt').addEventListener('input', e => {
+    p.shayari = e.target.value; commit(); drawStatic(cv);
   });
   if ($('#godsel')) $('#godsel').addEventListener('change', e => {
     p.god = e.target.value; p.godSrc = godSrc(p.god); commit(true); drawStatic(cv);
@@ -1001,6 +1014,133 @@ function vgallery() {
   document.fonts.ready.then(render);
 }
 
+
+/* ---------------- wedding website maker ---------------- */
+function websitePage() {
+  const box = $('#wsite'); if (!box) return;
+  const D0 = {bride:'Priya', groom:'Rohan', date:'2027-02-14T19:00', venue:'The Grand Palace, Jaipur',
+    map:'https://maps.google.com/?q=Jaipur', msg:'Aapke aashirvaad ka intezaar hai.',
+    events:[{n:'Haldi', d:'2027-02-12T10:00', p:'Ghar'},{n:'Mehndi', d:'2027-02-12T17:00', p:'Ghar'},
+            {n:'Sangeet', d:'2027-02-13T19:00', p:'Banquet'},{n:'Wedding', d:'2027-02-14T19:00', p:'The Grand Palace'}]};
+  let W = Object.assign({}, D0, (() => { try { return JSON.parse(localStorage.getItem('sv_site') || '{}'); } catch (e) { return {}; } })());
+  const save = () => { try { localStorage.setItem('sv_site', JSON.stringify(W)); } catch (e) {} };
+  const say = m => { const el = $('#wst'); if (el) el.textContent = m; };
+
+  box.innerHTML = `
+<div class="wsite-grid">
+  <section class="sec"><h2>${L('wSiteDetails')}</h2>
+    <label class="fld">${L('bride')}<input id="wBride" value="${esc(W.bride)}"></label>
+    <label class="fld">${L('groom')}<input id="wGroom" value="${esc(W.groom)}"></label>
+    <label class="fld">${L('date')}<input id="wDate" type="datetime-local" value="${esc(W.date)}"></label>
+    <label class="fld">${L('venue')}<input id="wVenue" value="${esc(W.venue)}"></label>
+    <label class="fld">${L('wMap')}<input id="wMap" value="${esc(W.map)}"></label>
+    <label class="fld">${L('msg')}<textarea id="wMsg" rows="2">${esc(W.msg)}</textarea></label>
+    <div id="wEvents"></div>
+    <div class="bt"><button class="btn" id="wDown">${L('wDownload')}</button>
+      <button class="btn alt" id="wShare">${L('wShare')}</button></div>
+    <p class="hint" id="wst"></p>
+  </section>
+  <section class="sec"><h2>${L('wPreview')}</h2><div id="wPrev" class="wprev"></div>
+    <p class="hint">${L('wNote')}</p></section>
+</div>`;
+
+  const renderEvents = () => {
+    const wrap = $('#wEvents');
+    wrap.innerHTML = '<h3 class="sub-h">' + L('wEvents') + '</h3>';
+    W.events.forEach((ev, i) => {
+      const row = document.createElement('div'); row.className = 'wevent';
+      row.innerHTML = '<input class="we-n" value="' + esc(ev.n) + '" placeholder="Haldi">' +
+        '<input class="we-d" type="datetime-local" value="' + esc(ev.d) + '">' +
+        '<input class="we-p" value="' + esc(ev.p) + '" placeholder="Place">';
+      row.querySelector('.we-n').oninput = e => { ev.n = e.target.value; save(); preview(); };
+      row.querySelector('.we-d').oninput = e => { ev.d = e.target.value; save(); preview(); };
+      row.querySelector('.we-p').oninput = e => { ev.p = e.target.value; save(); preview(); };
+      wrap.append(row);
+    });
+  };
+
+  const preview = () => {
+    const qr = window.SVQ ? window.SVQ.canvas(W.map || 'https://shubhvivah.example', 320) : null;
+    const qrImg = qr ? qr.toDataURL('image/png') : '';
+    const rows = W.events.map(ev => '<li><b>' + esc(ev.n) + '</b><span>' +
+      (ev.d ? new Date(ev.d).toLocaleString() : '') + ' · ' + esc(ev.p) + '</span></li>').join('');
+    $('#wPrev').innerHTML =
+      '<div class="wcard"><p class="wtag">' + L('wInvite') + '</p>' +
+      '<h2 class="wnames">' + esc(W.bride) + ' &amp; ' + esc(W.groom) + '</h2>' +
+      '<p class="wdate">' + (W.date ? new Date(W.date).toLocaleString() : '') + '</p>' +
+      '<div class="wcount" id="wCount">--</div>' +
+      '<ul class="wevents">' + rows + '</ul>' +
+      '<p class="wvenue">' + esc(W.venue) + '</p>' +
+      (qrImg ? '<img class="wqr" src="' + qrImg + '" alt="QR">' : '') +
+      '<p class="wmsg">' + esc(W.msg) + '</p></div>';
+    tick();
+  };
+
+  let timer = null;
+  const tick = () => {
+    clearInterval(timer);
+    const el = $('#wCount'); if (!el) return;
+    const upd = () => {
+      const t = new Date(W.date).getTime() - Date.now();
+      if (isNaN(t)) { el.textContent = '—'; return; }
+      if (t <= 0) { el.textContent = L('wToday'); return; }
+      const d = Math.floor(t / 864e5), h = Math.floor(t % 864e5 / 36e5), m = Math.floor(t % 36e5 / 6e4);
+      el.textContent = d + 'd ' + h + 'h ' + m + 'm';
+    };
+    upd(); timer = setInterval(upd, 30000);
+  };
+
+  const bind = (id, key) => { const el = $('#' + id); if (el) el.oninput = e => { W[key] = e.target.value; save(); preview(); }; };
+  ['wBride|bride', 'wGroom|groom', 'wDate|date', 'wVenue|venue', 'wMap|map', 'wMsg|msg'].forEach(x => { const [a, b] = x.split('|'); bind(a, b); });
+
+  $('#wDown').onclick = () => {
+    const qr = window.SVQ ? window.SVQ.canvas(W.map || 'https://shubhvivah.example', 400) : null;
+    const qrImg = qr ? qr.toDataURL('image/png') : '';
+    const evRows = W.events.map(ev => '<li><b>' + esc(ev.n) + '</b><span>' +
+      (ev.d ? new Date(ev.d).toLocaleString() : '') + ' · ' + esc(ev.p) + '</span></li>').join('');
+    const html = '<!doctype html><html lang="hi"><head><meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<title>' + esc(W.bride) + ' &amp; ' + esc(W.groom) + ' — ' + L('wInvite') + '</title>' +
+      '<style>body{margin:0;font-family:Georgia,serif;background:#FFF9F0;color:#391321}' +
+      '.w{max-width:520px;margin:0 auto;padding:32px 20px;text-align:center}' +
+      '.arch{width:120px;height:120px;margin:0 auto 18px;border:3px solid #D5AD65;border-radius:60px 60px 6px 6px}' +
+      'h1{font-size:34px;margin:6px 0 2px;color:#761C35}h2{font-size:20px;color:#761C35;margin:22px 0 6px}' +
+      'p{margin:6px 0;font-size:15px;line-height:1.6}.c{font-size:22px;color:#761C35;margin:14px 0;font-weight:bold}' +
+      'ul{list-style:none;padding:0;text-align:left;margin:8px 0}li{padding:8px 0;border-bottom:1px solid #EBCFD0;font-size:14px}' +
+      'li b{display:block;color:#761C35}li span{color:#6B4A52}.q{margin:22px auto 8px;display:block;width:160px}' +
+      '.f{margin-top:22px;font-size:12px;color:#8A6A1C}</style></head><body><div class="w">' +
+      '<div class="arch"></div><p style="letter-spacing:.2em;font-size:12px;color:#8A6A1C">' + L('wInvite') + '</p>' +
+      '<h1>' + esc(W.bride) + ' &amp; ' + esc(W.groom) + '</h1>' +
+      '<p>' + (W.date ? new Date(W.date).toLocaleString() : '') + '</p>' +
+      '<div class="c" id="cd">--</div>' +
+      '<h2>' + L('wEvents') + '</h2><ul>' + evRows + '</ul>' +
+      '<p><b>' + esc(W.venue) + '</b></p>' +
+      '<p><a href="' + esc(W.map) + '" style="color:#761C35">' + L('wMap') + '</a></p>' +
+      (qrImg ? '<img class="q" src="' + qrImg + '" alt="QR">' : '') +
+      '<p>' + esc(W.msg) + '</p>' +
+      '<p class="f">Made with ShubhVivah</p></div>' +
+      '<script>var t=new Date("' + W.date + '").getTime();function u(){var d=t-Date.now();' +
+      'if(isNaN(d)){document.getElementById("cd").textContent="";return}' +
+      'if(d<=0){document.getElementById("cd").textContent="' + L('wToday') + '";return}' +
+      'var D=Math.floor(d/864e5),H=Math.floor(d%864e5/36e5),M=Math.floor(d%36e5/6e4);' +
+      'document.getElementById("cd").textContent=D+" days "+H+" h "+M+" m";}u();setInterval(u,30000);<' + '/script>' +
+      '</body></html>';
+    const blob = new Blob([html], {type: 'text/html'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'shubhvivah-invitation.html';
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    say(L('wSaved'));
+  };
+  $('#wShare').onclick = () => {
+    const txt = W.bride + ' & ' + W.groom + ' — ' + (W.date ? new Date(W.date).toLocaleString() : '') + ' · ' + W.venue;
+    const url = 'https://wa.me/?text=' + encodeURIComponent(txt);
+    window.open(url, '_blank');
+  };
+
+  renderEvents(); preview();
+}
+
 /* ---------------- projects ---------------- */
 function projects() {
   const list = ls('sv_p') || [], ul = $('#plist');
@@ -1043,6 +1183,7 @@ if (pg === 'home') teaser();
 else if (pg === 'templates') gallery();
 else if (pg === 'vtemplates') vgallery();
 else if (pg === 'audio') audioPage();
+else if (pg === 'website') websitePage();
 
 else if (pg === 'projects') projects();
 else if (pg === 'card' || pg === 'video') {
