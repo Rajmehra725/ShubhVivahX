@@ -107,70 +107,129 @@ function buildBackdrop() {
 function makePerson(kind) {
   const g = new THREE.Group();
   const o = OUTFIT[kind === 'bride' ? P.brideOutfit : P.groomOutfit];
-  const skin = mat(0xF2D0B0, {roughness: .8});
-  const cloth = mat(o.b, {roughness: .7});
-  const cloth2 = mat(o.s, {roughness: .75});
+  const seg = P.mode === 'premium' ? 26 : 16;
+  const skin = mat(0xF6D7B8, {roughness: .78});
+  const cloth = mat(o.b, {roughness: .68});
+  const cloth2 = mat(o.s, {roughness: .72});
+  const gold = goldMat();
+  const bride = kind === 'bride';
 
-  /* legs / lehenga */
-  const skirt = new THREE.Mesh(new THREE.ConeGeometry(.52, 1.35, 18, 1, false), cloth);
-  skirt.position.y = -.72; g.add(skirt);
-  if (kind === 'groom') {
-    skirt.geometry = new THREE.CylinderGeometry(.26, .34, 1.3, 14);
-    skirt.material = mat(0xF1E3C9, {roughness: .8});
+  /* ---- skirt / pyjama ---- */
+  const skirt = new THREE.Mesh(
+    bride ? new THREE.ConeGeometry(.56, 1.32, seg, 1, false) : new THREE.CylinderGeometry(.24, .30, 1.28, seg),
+    bride ? cloth : mat(0xF3E7CF, {roughness: .8}));
+  skirt.position.y = -.70; g.add(skirt);
+  if (bride) {
+    [.34, .12, -.06].forEach((y, i) => {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(.56 - i * .10, .012, 6, seg), gold);
+      ring.rotation.x = Math.PI / 2; ring.position.y = -1.30 + i * .30; g.add(ring);
+    });
   }
-  /* torso */
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(.30, .34, .78, 16), cloth2);
-  torso.position.y = .22; g.add(torso);
-  /* chest ornament */
-  if (P.jewellery) {
-    const neck = new THREE.Mesh(new THREE.TorusGeometry(.19, .035, 8, 20), goldMat());
-    neck.rotation.x = Math.PI / 2; neck.position.y = .56; g.add(neck);
-  }
-  /* head */
-  const head = new THREE.Mesh(new THREE.SphereGeometry(.27, P.mode === 'premium' ? 28 : 16, P.mode === 'premium' ? 22 : 12), skin);
-  head.position.y = .92; head.scale.y = 1.08; g.add(head);
-  /* hair */
-  if (kind === 'bride') {
-    const hair = new THREE.Mesh(new THREE.SphereGeometry(.285, 18, 14, 0, Math.PI * 2, 0, Math.PI * .62), mat(0x2A1210, {roughness: .9}));
-    hair.position.y = .95; g.add(hair);
-    if (P.hairstyle === 'bun') {
-      const bun = new THREE.Mesh(new THREE.SphereGeometry(.11, 12, 10), mat(0x2A1210));
-      bun.position.set(0, .78, -.24); g.add(bun);
-    }
-    /* dupatta */
-    const dup = new THREE.Mesh(new THREE.TorusGeometry(.30, .05, 8, 20, Math.PI * 1.1),
-      mat(0xF7D9C4, {transparent: true, opacity: .5, side: THREE.DoubleSide}));
-    dup.position.set(0, 1.02, -.08); dup.rotation.x = Math.PI * .42; g.add(dup);
-    if (P.jewellery) {
-      const tika = new THREE.Mesh(new THREE.SphereGeometry(.035, 8, 8), goldMat());
-      tika.position.set(0, 1.12, .22); g.add(tika);
+  /* ---- torso ---- */
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(.25, .33, .72, seg), bride ? cloth2 : mat(o.b, {roughness: .7}));
+  torso.position.y = .18; g.add(torso);
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(.16, .022, 8, seg), gold);
+  collar.rotation.x = Math.PI / 2; collar.position.y = .54; g.add(collar);
+  /* sash / stole for the groom, waistband for the bride */
+  if (!bride) {
+    const sash = new THREE.Mesh(new THREE.BoxGeometry(.09, .62, .03), gold);
+    sash.position.set(-.12, .18, .30); sash.rotation.z = .22; g.add(sash);
+    for (let i = 0; i < 3; i++) {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(.018, 8, 8), gold);
+      b.position.set(.02, .38 - i * .14, .30); g.add(b);
     }
   } else {
-    const turban = new THREE.Mesh(new THREE.SphereGeometry(.30, 18, 12, 0, Math.PI * 2, 0, Math.PI * .5), mat(o.b));
-    turban.position.y = 1.02; turban.scale.set(1, .7, 1); g.add(turban);
-    if (P.jewellery) {
-      const kalgi = new THREE.Mesh(new THREE.ConeGeometry(.05, .14, 8), goldMat());
-      kalgi.position.set(0, 1.2, .05); g.add(kalgi);
-    }
+    const band = new THREE.Mesh(new THREE.TorusGeometry(.30, .022, 8, seg), gold);
+    band.rotation.x = Math.PI / 2; band.position.y = -.14; g.add(band);
   }
-  /* eyes + smile (simple, cute) */
-  const eye = new THREE.MeshBasicMaterial({color: 0x2E1A18});
-  [-.09, .09].forEach(x => {
-    const e = new THREE.Mesh(new THREE.SphereGeometry(.028, 8, 8), eye);
-    e.position.set(x, .95, .245); g.add(e);
+  /* ---- neck + head ---- */
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(.09, .10, .14, 12), skin);
+  neck.position.y = .60; g.add(neck);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.27, seg, seg), skin);
+  head.position.y = .90; head.scale.set(1, 1.06, .96); g.add(head);
+  /* eyes: white + pupil + sparkle */
+  [-.095, .095].forEach(x => {
+    const w = new THREE.Mesh(new THREE.SphereGeometry(.048, 12, 12), new THREE.MeshBasicMaterial({color: 0xFFFFFF}));
+    w.position.set(x, .94, .225); w.scale.set(1, 1.1, .5); g.add(w);
+    const pu = new THREE.Mesh(new THREE.SphereGeometry(.026, 10, 10), new THREE.MeshBasicMaterial({color: 0x2B1A18}));
+    pu.position.set(x, .94, .255); g.add(pu);
+    const sp = new THREE.Mesh(new THREE.SphereGeometry(.009, 6, 6), new THREE.MeshBasicMaterial({color: 0xFFFFFF}));
+    sp.position.set(x + .008, .955, .275); g.add(sp);
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(.075, .012, .012), new THREE.MeshBasicMaterial({color: 0x2A1210}));
+    brow.position.set(x, 1.01, .245); brow.rotation.z = x > 0 ? -.12 : .12; g.add(brow);
+    const blush = new THREE.Mesh(new THREE.SphereGeometry(.045, 8, 8),
+      new THREE.MeshBasicMaterial({color: 0xE88A96, transparent: true, opacity: .35}));
+    blush.position.set(x * 1.55, .885, .215); blush.scale.set(1, .6, .3); g.add(blush);
   });
-  const smile = new THREE.Mesh(new THREE.TorusGeometry(.06, .012, 6, 12, Math.PI), new THREE.MeshBasicMaterial({color: 0xB5716A}));
-  smile.position.set(0, .87, .245); smile.rotation.z = Math.PI; g.add(smile);
+  const smile = new THREE.Mesh(new THREE.TorusGeometry(.055, .011, 6, 14, Math.PI), new THREE.MeshBasicMaterial({color: 0xB5535F}));
+  smile.position.set(0, .865, .245); smile.rotation.z = Math.PI; g.add(smile);
 
-  /* arms as groups so they can animate */
+  /* ---- hair / turban ---- */
+  if (bride) {
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(.285, seg, seg, 0, Math.PI * 2, 0, Math.PI * .58), mat(0x241010, {roughness: .95}));
+    hair.position.y = .945; g.add(hair);
+    if (P.hairstyle === 'bun') {
+      const bun = new THREE.Mesh(new THREE.SphereGeometry(.115, 14, 12), mat(0x241010, {roughness: .95}));
+      bun.position.set(0, .78, -.25); g.add(bun);
+      /* gajra around the bun */
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * Math.PI * 2;
+        const f = new THREE.Mesh(new THREE.SphereGeometry(.022, 6, 6), new THREE.MeshBasicMaterial({color: 0xFFF6E6}));
+        f.position.set(Math.cos(a) * .12, .78 + Math.sin(a) * .12, -.25); g.add(f);
+      }
+    } else {
+      const fall = new THREE.Mesh(new THREE.CylinderGeometry(.16, .10, .55, 14), mat(0x241010, {roughness: .95}));
+      fall.position.set(0, .55, -.22); g.add(fall);
+    }
+    /* maang tikka + earrings */
+    if (P.jewellery) {
+      const tika = new THREE.Mesh(new THREE.SphereGeometry(.028, 8, 8), gold);
+      tika.position.set(0, 1.10, .215); g.add(tika);
+      const chain = new THREE.Mesh(new THREE.TorusGeometry(.05, .006, 6, 10, Math.PI), gold);
+      chain.position.set(0, 1.14, .20); chain.rotation.x = Math.PI / 2; g.add(chain);
+      [-.27, .27].forEach(x => {
+        const ear = new THREE.Mesh(new THREE.TorusGeometry(.035, .010, 6, 12), gold);
+        ear.position.set(x, .87, .03); g.add(ear);
+      });
+    }
+    /* dupatta draped over the shoulder */
+    const dup = new THREE.Mesh(new THREE.TorusGeometry(.30, .045, 8, 24, Math.PI * 1.05),
+      mat(0xFFE9D8, {transparent: true, opacity: .45, side: THREE.DoubleSide}));
+    dup.position.set(0, 1.12, -.16); dup.rotation.set(Math.PI * .62, 0, .18); g.add(dup);
+  } else {
+    const turban = new THREE.Mesh(new THREE.SphereGeometry(.30, seg, 14, 0, Math.PI * 2, 0, Math.PI * .52), mat(o.b, {roughness: .6}));
+    turban.position.y = 1.00; turban.scale.set(1.02, .78, 1.02); g.add(turban);
+    const band2 = new THREE.Mesh(new THREE.TorusGeometry(.245, .022, 8, seg), gold);
+    band2.rotation.x = Math.PI / 2; band2.position.y = 1.02; g.add(band2);
+    if (P.jewellery) {
+      const kalgi = new THREE.Mesh(new THREE.ConeGeometry(.05, .16, 10), gold);
+      kalgi.position.set(0, 1.20, .06); g.add(kalgi);
+      for (let i = 0; i < 5; i++) {
+        const pearl = new THREE.Mesh(new THREE.SphereGeometry(.014, 6, 6), new THREE.MeshBasicMaterial({color: 0xFFF8EC}));
+        pearl.position.set(.10 + i * .035, 1.13 - i * .02, .12); g.add(pearl);
+      }
+    }
+    const stache = new THREE.Mesh(new THREE.BoxGeometry(.10, .012, .012), new THREE.MeshBasicMaterial({color: 0x2A1210}));
+    stache.position.set(0, .845, .25); g.add(stache);
+  }
+
+  /* ---- arms ---- */
   const arms = {};
-  ['L', 'R'].forEach((side, i) => {
+  ['L', 'R'].forEach(side => {
     const pivot = new THREE.Group();
-    pivot.position.set(side === 'L' ? -.34 : .34, .5, 0);
-    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(.075, .42, 4, 10), skin);
-    upper.position.y = -.24; pivot.add(upper);
-    const cuff = new THREE.Mesh(new THREE.TorusGeometry(.075, .02, 6, 12), goldMat());
-    cuff.rotation.x = Math.PI / 2; cuff.position.y = -.46; pivot.add(cuff);
+    pivot.position.set(side === 'L' ? -.31 : .31, .48, 0);
+    const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(.085, .12, 4, 12), bride ? cloth2 : mat(o.b));
+    sleeve.position.y = -.08; pivot.add(sleeve);
+    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(.068, .40, 4, 12), skin);
+    upper.position.y = -.26; pivot.add(upper);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(.072, 12, 12), skin);
+    hand.position.y = -.50; hand.scale.set(1, .9, .8); pivot.add(hand);
+    if (P.jewellery) {
+      [0, .03].forEach(dy => {
+        const bangle = new THREE.Mesh(new THREE.TorusGeometry(.072, .012, 6, 12), gold);
+        bangle.rotation.x = Math.PI / 2; bangle.position.y = -.44 + dy; pivot.add(bangle);
+      });
+    }
     g.add(pivot); arms[side] = pivot;
   });
   g.userData.arms = arms;
@@ -211,7 +270,7 @@ function buildText() {
   tex.colorSpace = THREE.SRGBColorSpace;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 2.3),
     new THREE.MeshBasicMaterial({map: tex, transparent: true, depthWrite: false}));
-  m.position.set(0, 2.75, .4);
+  m.position.set(0, 3.15, .6);
   m.scale.set(.86, .86, 1);
   textPlane = m; world.add(m);
 }
@@ -241,42 +300,46 @@ function layoutCamera() {
 /* ---------------- animation ---------------- */
 let t0 = performance.now();
 function pose(t) {
-  const s = Math.sin(t * 2), s2 = Math.sin(t * 2 + .6);
-  couple.position.y = Math.sin(t * 1.6) * .02;
   const kids = couple.children;
   const arms = kids.map(k => k.userData.arms).filter(Boolean);
+  const heads = kids.map(k => k.children.find(c => c.geometry && c.geometry.type === 'SphereGeometry' && Math.abs(c.position.y - .9) < .05)).filter(Boolean);
+  couple.position.y = Math.sin(t * 1.5) * .022;
   arms.forEach((a, idx) => {
-    const ph = idx * .5;
-    if (P.anim === 'namaste') {
-      a.L.rotation.z = -.9 + Math.sin(t * 2 + ph) * .05;
-      a.R.rotation.z = .9 - Math.sin(t * 2 + ph) * .05;
-      a.L.rotation.x = a.R.rotation.x = -.5;
-    } else if (P.anim === 'garland') {
-      a.L.rotation.z = -2.2; a.R.rotation.z = 2.2;
-      a.L.rotation.x = a.R.rotation.x = -.9 + Math.sin(t * 3) * .12;
-    } else if (P.anim === 'dance') {
-      a.L.rotation.z = -1.6 + s * .5; a.R.rotation.z = 1.6 - s2 * .5;
-      a.L.rotation.x = a.R.rotation.x = -.3;
-      couple.rotation.y = Math.sin(t * 1.2) * .12;
-    } else if (P.anim === 'walk') {
-      a.L.rotation.x = s * .7; a.R.rotation.x = -s * .7;
-      a.L.rotation.z = -.15; a.R.rotation.z = .15;
-    } else { /* idle */
-      a.L.rotation.z = -.15 + s * .06; a.R.rotation.z = .15 - s2 * .06;
-      a.L.rotation.x = a.R.rotation.x = 0;
+    const ph = idx * .45, s1 = Math.sin(t * 2 + ph), s2 = Math.sin(t * 2 + ph + .6);
+    switch (P.anim) {
+      case 'namaste':
+        a.L.rotation.set(-1.28 + s1 * .04, 0, -.34); a.R.rotation.set(-1.28 + s2 * .04, 0, .34); break;
+      case 'garland':
+        a.L.rotation.set(-2.05 + Math.sin(t * 3) * .10, 0, -.26); a.R.rotation.set(-2.05 + Math.sin(t * 3 + .4) * .10, 0, .26); break;
+      case 'dance':
+        a.L.rotation.set(-.85 + s1 * .30, 0, -.95 + s1 * .35); a.R.rotation.set(-.85 + s2 * .30, 0, .95 - s2 * .35); break;
+      case 'walk':
+        a.L.rotation.set(s1 * .75, 0, -.16); a.R.rotation.set(-s1 * .75, 0, .16); break;
+      case 'twirl':
+        a.L.rotation.set(-.55 + s1 * .12, 0, -1.25 + s1 * .18); a.R.rotation.set(-.55 + s2 * .12, 0, 1.25 - s2 * .18);
+        couple.rotation.y = t * .9; break;
+      case 'hearts':
+        a.L.rotation.set(-2.35 + s1 * .16, 0, -.22); a.R.rotation.set(-2.35 + s2 * .16, 0, .22);
+        couple.position.y = Math.abs(Math.sin(t * 1.2)) * .06; break;
+      default:
+        a.L.rotation.set(-.12 + s1 * .05, 0, -.13 + s1 * .04); a.R.rotation.set(-.12 + s2 * .05, 0, .13 - s2 * .04);
     }
   });
-  if (P.anim !== 'dance') couple.rotation.y = Math.sin(t * .4) * .06;
-  if (petals) petals.children.forEach((m, i) => {
+  heads.forEach((h, i) => {
+    h.rotation.z = Math.sin(t * 1.1 + i * .8) * .07;
+    h.rotation.y = Math.sin(t * .8 + i) * .10;
+  });
+  if (P.anim !== 'twirl' && P.anim !== 'dance') couple.rotation.y = Math.sin(t * .35) * .07;
+  if (petals) petals.children.forEach(m => {
     m.position.y -= .012 * m.userData.sp;
-    m.rotation.z += .01;
+    m.rotation.z += .01; m.rotation.x += .004;
     if (m.position.y < -1.5) { m.position.y = 4.6; m.position.x = (Math.random() - .5) * 5; }
   });
-  /* camera: slow push-in */
   const push = 1 - Math.min(.10, t * .005);
   camera.position.z = camZ() * push;
-  camera.position.y = 1.05;
-  camera.lookAt(0, .75, 0);
+  camera.position.x = Math.sin(t * .22) * .22;
+  camera.position.y = 1.05 + Math.sin(t * .3) * .04;
+  camera.lookAt(0, .78, 0);
 }
 
 /* ---------------- loop ---------------- */
@@ -296,7 +359,7 @@ function buildUI() {
 <section class="sec"><h2>${L('s3dLook')}</h2>
   <label class="fld">${L('s3dMode')}<select id="mode">${opts({cartoon: L('s3dCartoon'), premium: L('s3dPremium')}, P.mode)}</select></label>
   <label class="fld">${L('s3dScene')}<select id="scene">${opts({mandap: L('s3dMandap'), palace: L('s3dPalace'), garden: L('s3dGarden'), night: L('s3dNight')}, P.scene)}</select></label>
-  <label class="fld">${L('s3dAnim')}<select id="anim">${opts({namaste: L('s3dNamaste'), garland: L('s3dGarland'), dance: L('s3dDance'), walk: L('s3dWalk'), idle: L('s3dIdle')}, P.anim)}</select></label>
+  <label class="fld">${L('s3dAnim')}<select id="anim">${opts({namaste: L('s3dNamaste'), garland: L('s3dGarland'), dance: L('s3dDance'), walk: L('s3dWalk'), twirl: L('s3dTwirl'), hearts: L('s3dHearts'), idle: L('s3dIdle')}, P.anim)}</select></label>
 </section>
 <section class="sec"><h2>${L('s3dPeople')}</h2>
   <label class="fld">${L('s3dBride')}<input id="bride" value="${P.bride}"></label>
