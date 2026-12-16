@@ -1,0 +1,35 @@
+name: Publish site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip and publish
+        run: |
+          set -e
+          zipfile=$(ls *.zip | head -1)
+          echo "using $zipfile"
+          rm -rf _unz && mkdir _unz
+          unzip -q "$zipfile" -d _unz
+          root=$(dirname "$(find _unz -maxdepth 3 -type d -name dist | head -1)")
+          echo "project root: $root"
+          rm -rf dist static
+          cp -r "$root"/dist .
+          cp -r "$root"/static .
+          cp "$root"/build.py "$root"/requirements.txt . || true
+          printf '%s\n' '{"buildCommand":"","outputDirectory":"dist","cleanUrls":true,"trailingSlash":true,"redirects":[{"source":"/","destination":"/en/","permanent":false}]}' > vercel.json
+          ls -la | head
+      - name: Commit published files
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "Publish dist [skip ci]" || echo "nothing to change"
+          git push
