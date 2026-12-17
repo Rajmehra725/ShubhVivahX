@@ -27,6 +27,8 @@ const PAL = [
  {id:'copper',    n:['Copper','कॉपर'],               b1:'#B87333', b2:'#7A4318', ink:'#FFF2E2', head:'#FFE0BE', acc:'#F2C08A', dark:1},
  {id:'mehndi',    n:['Mehndi Green','मेहंदी ग्रीन'],  b1:'#4E6B3A', b2:'#2C3F22', ink:'#F3F6E8', head:'#E7EBC8', acc:'#D9B25F', dark:1},
  {id:'sangeet',   n:['Sangeet Violet','संगीत वायलेट'],b1:'#4B2E6B', b2:'#241436', ink:'#F6EDFB', head:'#F0D9A0', acc:'#D9A7E0', dark:1},
+ {id:'creamfloral', n:['Cream Floral','क्रीम फ्लोरल'], b1:'#FDF6E7', b2:'#F1E1C6', ink:'#6B1220', head:'#8E1F38', acc:'#C9A227', dark:0},
+ {id:'blushcream',  n:['Blush Cream','ब्लश क्रीम'],   b1:'#FEF2EF', b2:'#F3D9D3', ink:'#6B1220', head:'#A33049', acc:'#C9A227', dark:0},
  {id:'ringblush', n:['Ring Blush','रिंग ब्लश'],       b1:'#FDECEF', b2:'#F3C9CF', ink:'#5A1E28', head:'#8A2E44', acc:'#C08A93', dark:0}
 ];
 const PALMAP = {}; PAL.forEach(p => PALMAP[p.id] = p);
@@ -453,6 +455,64 @@ ORN.confetti = (c, W, H, P) => {
   c.restore();
 };
 
+/* cream floral corners (like a hand-painted card) */
+ORN.floralcream = (c, W, H, P) => {
+  const spray = (x, y, sgn, flip) => {
+    c.save(); c.translate(x, y); c.rotate(flip ? Math.PI / 2 : 0); c.scale(sgn, 1);
+    c.strokeStyle = 'rgba(107,120,80,.55)'; c.lineWidth = W * .0022;
+    c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(W * .10, W * .05, W * .20, W * .015); c.stroke();
+    for (let i = 0; i < 7; i++) {
+      const t = i / 6, px = W * .20 * t, py = W * .015 * Math.sin(t * 3);
+      const r = W * (.012 + .006 * Math.sin(i));
+      c.fillStyle = i % 2 ? 'rgba(196,90,120,.45)' : 'rgba(232,150,170,.5)';
+      for (let k = 0; k < 5; k++) {
+        const a = k * Math.PI * 2 / 5;
+        c.beginPath(); c.ellipse(px + Math.cos(a) * r, py + Math.sin(a) * r, r * .8, r * .5, a, 0, 7); c.fill();
+      }
+      c.fillStyle = 'rgba(201,162,39,.75)';
+      c.beginPath(); c.arc(px, py, r * .3, 0, 7); c.fill();
+    }
+    c.fillStyle = 'rgba(120,140,90,.35)';
+    for (let i = 0; i < 5; i++) {
+      const px = W * .04 * i, py = W * .035 + i * W * .01;
+      c.beginPath(); c.ellipse(px, py, W * .022, W * .010, -.5, 0, 7); c.fill();
+    }
+    c.restore();
+  };
+  spray(W * .02, H * .03, 1, false);
+  spray(W * .98, H * .03, -1, false);
+  spray(W * .02, H * .97, 1, true);
+  spray(W * .98, H * .97, -1, true);
+};
+/* gold hexagon frame around the couple names */
+ORN.hex = (c, W, H, P) => {
+  const cx = W / 2, cy = H * .50, R = W * .30;
+  c.save(); c.strokeStyle = rgba(P.acc, .85); c.lineWidth = W * .0030;
+  [1, .94].forEach(k => {
+    c.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = Math.PI / 6 + i * Math.PI / 3;
+      const x = cx + Math.cos(a) * R * k, y = cy + Math.sin(a) * R * 1.18 * k;
+      i ? c.lineTo(x, y) : c.moveTo(x, y);
+    }
+    c.closePath(); c.stroke();
+  });
+  c.restore();
+};
+/* gold ring of dots – devotional page */
+ORN.ganeshring = (c, W, H, P) => {
+  const cx = W / 2, cy = H * .46, R = W * .27;
+  c.save();
+  c.strokeStyle = rgba(P.acc, .55); c.lineWidth = W * .0022;
+  c.beginPath(); c.arc(cx, cy, R, 0, 7); c.stroke();
+  c.beginPath(); c.arc(cx, cy, R * 1.10, 0, 7); c.stroke();
+  c.fillStyle = rgba(P.acc, .5);
+  for (let i = 0; i < 48; i++) {
+    const a = i * Math.PI / 24;
+    c.beginPath(); c.arc(cx + Math.cos(a) * R * 1.16, cy + Math.sin(a) * R * 1.16, W * .0035, 0, 7); c.fill();
+  }
+  c.restore();
+};
 /* sacred motifs – abstract and respectful, no figurative deity artwork */
 ORN.om = (c, W, H, P) => {
   const x = W / 2, y = H * .16, r = W * .075;
@@ -1106,7 +1166,11 @@ const TPL_TABLE = [
  ['ganeshsthapana','Ganesh Sthapana','गणेश स्थापना','devotional','haldi','stack','om','scallop',TRA],
  ['varmala','Varmala','वरमाला','ceremony','rosegold','arch','floral','flourish',FLO],
  ['vidaai','Vidaai','विदाई','ceremony','sand','editorial','wash','line',MIN2],
- ['grihapravesh','Griha Pravesh','गृह प्रवेश','ceremony','mehndi','stack','temple','double',TRA]
+ ['grihapravesh','Griha Pravesh','गृह प्रवेश','ceremony','mehndi','stack','temple','double',TRA],
+ ['creamfloral','Cream Floral Hexagon','क्रीम फ्लोरल','floral','creamfloral','stack','hex','none',FLO],
+ ['blushfloral','Blush Floral Arch','ब्लश फ्लोरल','floral','blushcream','arch','floralcream','none',FLO],
+ ['ganeshshloka','Ganesh Shloka Page','गणेश श्लोक','devotional','creamfloral','stack','ganeshring','none',TRA],
+ ['creamphoto','Cream Photo Card','क्रीम फोटो कार्ड','photo','creamfloral','photo','floralcream','none',LUX]
 ];
 const TEMPLATES = TPL_TABLE.map((t, i) => ({
   idx: i, id: t[0], n: [t[1], t[2]], coll: t[3], pal: t[4], lay: t[5], orn: t[6], fr: t[7],
@@ -1119,5 +1183,119 @@ const COLLS = [
   ['photo','Photo Invitations','फोटो निमंत्रण']
 ];
 G.SVD.TEMPLATES = TEMPLATES; G.SVD.COLLS = COLLS;
-G.SVD = Object.assign(G.SVD, {PAL, PALMAP, FONTS, FMAP, fontStack, rgba, shade, rrect, archPath, ORN, FRAME});
+
+/* =====================================================================
+   MULTI-PAGE SET  (cover, invitation, events, venue)
+   ===================================================================== */
+const HIN = {
+  cover: 'शुभ विवाह', inv: 'निमंत्रण', ev: 'शुभ कार्यक्रम', ven: 'स्थान',
+  bless: '॥ श्री गणेशाय नमः ॥', wait: 'आपके आगमन की प्रतीक्षा में',
+  withfam: 'सपरिवार सादर आमंत्रित करते हैं'
+};
+function pageBg(c, W, H, P) {
+  const g = c.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, P.b1); g.addColorStop(1, P.b2);
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  if (G.SVD.paper) G.SVD.paper(c, W, H, P);
+}
+function goldLine(c, W, y, w, col) {
+  c.strokeStyle = col; c.lineWidth = W * .0022;
+  c.beginPath(); c.moveTo(W / 2 - w / 2, y); c.lineTo(W / 2 + w / 2, y); c.stroke();
+  c.beginPath(); c.arc(W / 2, y, W * .006, 0, 7); c.fillStyle = col; c.fill();
+}
+function renderPage(c, W, H, p, T, page) {
+  const P = p.pal || PALMAP[p.palId] || PALMAP[T.pal] || PALMAP.ivory;
+  const fh = (hi) => fontStack((T.fh || ['tiro', 'cinzel'])[hi ? 0 : 1], hi ? 'hi' : 'en');
+  const fn = (hi) => fontStack((T.fn || ['tiro', 'allura'])[hi ? 0 : 1], hi ? 'hi' : 'en');
+  const fb = (hi) => fontStack((T.fb || ['notoserifdev', 'cormorant'])[hi ? 0 : 1], hi ? 'hi' : 'en');
+  pageBg(c, W, H, P);
+  if (T.orn && ORN[T.orn]) { c.save(); c.globalAlpha = .85; ORN[T.orn](c, W, H, P, {}); c.restore(); }
+  c.textAlign = 'center';
+
+  if (page === 0) {                       /* cover */
+    c.fillStyle = P.ink; c.font = '400 ' + (W * .030) + 'px ' + fb(true);
+    c.fillText(HIN.bless, W / 2, H * .20);
+    c.fillStyle = P.head; c.font = '600 ' + (W * .11) + 'px ' + fh(true);
+    c.fillText(HIN.cover, W / 2, H * .38);
+    c.strokeStyle = rgba(P.acc, .8);
+    goldLine(c, W, H * .43, W * .34, rgba(P.acc, .8));
+    c.fillStyle = P.head; c.font = '600 ' + (W * .075) + 'px ' + fn(true);
+    c.fillText((p.bride_hi || p.bride) + '  व  ' + (p.groom_hi || p.groom), W / 2, H * .56);
+    c.fillStyle = P.ink; c.font = '400 ' + (W * .034) + 'px ' + fb(true);
+    c.fillText(p.date_hi || p.date, W / 2, H * .65);
+    c.fillStyle = rgba(P.ink, .85); c.font = '400 ' + (W * .028) + 'px ' + fb(true);
+    c.fillText(HIN.withfam, W / 2, H * .74);
+  } else if (page === 1) {                /* deity page */
+    const im = p.godSrc ? IMG(p.godSrc) : null;
+    const cx = W / 2, cy = H * .44, R = W * .27;
+    c.save();
+    c.strokeStyle = rgba(P.acc, .55); c.lineWidth = W * .0022;
+    [1, 1.10].forEach(k => { c.beginPath(); c.arc(cx, cy, R * k, 0, 7); c.stroke(); });
+    c.fillStyle = rgba(P.acc, .5);
+    for (let i = 0; i < 48; i++) { const a = i * Math.PI / 24; c.beginPath(); c.arc(cx + Math.cos(a) * R * 1.16, cy + Math.sin(a) * R * 1.16, W * .0035, 0, 7); c.fill(); }
+    c.beginPath(); c.arc(cx, cy, R * .97, 0, 7); c.clip();
+    if (im && im.complete && im.naturalWidth) {
+      const sc = Math.max((R * 2) / im.naturalWidth, (R * 2) / im.naturalHeight);
+      const dw = im.naturalWidth * sc, dh = im.naturalHeight * sc;
+      c.drawImage(im, cx - dw / 2, cy - dh / 2, dw, dh);
+    } else {
+      c.fillStyle = rgba(P.acc, .18); c.fillRect(cx - R, cy - R, R * 2, R * 2);
+      c.fillStyle = rgba(P.acc, .75); c.font = '600 ' + (W * .20) + 'px ' + fh(true);
+      c.textAlign = 'center'; c.fillText('ॐ', cx, cy + W * .07);
+    }
+    c.restore();
+    c.textAlign = 'center';
+    c.fillStyle = P.ink; c.font = '400 ' + (W * .028) + 'px ' + fb(true);
+    c.fillText(HIN.bless, W / 2, H * .14);
+    c.fillStyle = P.head; c.font = '600 ' + (W * .070) + 'px ' + fh(true);
+    c.fillText(p.godNameHi || p.godNameEn || 'श्री गणेश जी', W / 2, H * .79);
+    goldLine(c, W, H * .835, W * .26, rgba(P.acc, .8));
+    c.fillStyle = P.ink; c.font = '400 ' + (W * .030) + 'px ' + fb(true);
+    c.fillText((p.bride_hi || p.bride) + '  व  ' + (p.groom_hi || p.groom), W / 2, H * .88);
+  } else if (page === 2) {                /* main invitation */
+    G.SVD.render(c, W, H, Object.assign({}, p, { qr: null, godSrc: p.godSrc }), T, null);
+    return;
+  } else if (page === 3) {                /* events */
+    c.fillStyle = P.head; c.font = '600 ' + (W * .070) + 'px ' + fh(true);
+    c.fillText(HIN.ev, W / 2, H * .17);
+    goldLine(c, W, H * .215, W * .26, rgba(P.acc, .8));
+    const evs = (p.events && p.events.length) ? p.events : [
+      { n: 'हल्दी', d: '12 फ़रवरी 2027', p: 'निवास' },
+      { n: 'मेहंदी', d: '12 फ़रवरी 2027', p: 'निवास' },
+      { n: 'संगीत', d: '13 फ़रवरी 2027', p: 'बैंक्वेट' },
+      { n: 'विवाह', d: '14 फ़रवरी 2027', p: 'द ग्रैंड पैलेस' }
+    ];
+    let y = H * .30;
+    evs.slice(0, 5).forEach(e => {
+      c.fillStyle = P.head; c.font = '600 ' + (W * .044) + 'px ' + fh(true);
+      c.fillText(e.n || '', W / 2, y);
+      c.fillStyle = P.ink; c.font = '400 ' + (W * .030) + 'px ' + fb(true);
+      c.fillText((e.d || '') + (e.p ? '  ·  ' + e.p : ''), W / 2, y + H * .038);
+      y += H * .105;
+    });
+    c.fillStyle = rgba(P.ink, .85); c.font = '400 ' + (W * .028) + 'px ' + fb(true);
+    c.fillText((p.bride_hi || p.bride) + ' व ' + (p.groom_hi || p.groom), W / 2, H * .86);
+  } else {                                /* venue + QR */
+    c.fillStyle = P.head; c.font = '600 ' + (W * .070) + 'px ' + fh(true);
+    c.fillText(HIN.ven, W / 2, H * .19);
+    goldLine(c, W, H * .235, W * .24, rgba(P.acc, .8));
+    c.fillStyle = P.ink; c.font = '500 ' + (W * .038) + 'px ' + fb(true);
+    c.fillText(p.venue || '', W / 2, H * .34);
+    c.fillStyle = rgba(P.ink, .85); c.font = '400 ' + (W * .028) + 'px ' + fb(true);
+    c.fillText(p.time || '', W / 2, H * .40);
+    if (p.qr && p.qr.text && G.SVQ) {
+      const qs = W * .26, pad = qs * .09, box = qs + pad * 2, x = W / 2 - box / 2, y = H * .47;
+      c.fillStyle = '#FFFFFF'; rrect(c, x, y, box, box, W * .012); c.fill();
+      const qc = G.SVQ.canvas(p.qr.text, Math.round(qs));
+      if (qc) c.drawImage(qc, x + pad, y + pad, qs, qs);
+    }
+    c.fillStyle = P.head; c.font = '400 ' + (W * .032) + 'px ' + fb(true);
+    c.fillText(HIN.wait, W / 2, H * .78);
+    c.fillStyle = P.ink; c.font = '600 ' + (W * .038) + 'px ' + fn(true);
+    c.fillText((p.bride_hi || p.bride) + '  व  ' + (p.groom_hi || p.groom), W / 2, H * .84);
+  }
+  if (T.fr && FRAME[T.fr]) { c.save(); FRAME[T.fr](c, W, H, P); c.restore(); }
+}
+
+G.SVD = Object.assign(G.SVD, {PAL, PALMAP, FONTS, FMAP, renderPage, fontStack, rgba, shade, rrect, archPath, ORN, FRAME});
 })(window);

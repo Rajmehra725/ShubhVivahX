@@ -1,12 +1,13 @@
 /* ShubhVivah – tiny single-page PDF writer (JPEG embedded, no libraries) */
 (function (G) {
 'use strict';
-function makePdf(canvas, quality) {
+function makePdf(canvases, quality) {
+  if (!Array.isArray(canvases)) canvases = [canvases];
   return new Promise((resolve, reject) => {
-    canvas.toBlob(async blob => {
-      if (!blob) return reject(new Error('canvas empty'));
-      const jpg = new Uint8Array(await blob.arrayBuffer());
-      const w = canvas.width, h = canvas.height;
+   Promise.all(canvases.map(cv => new Promise(res => cv.toBlob(res, 'image/jpeg', quality || .92)))).then(async blobs => {
+      if (blobs.some(b => !b)) return reject(new Error('canvas empty'));
+      const jpgs = await Promise.all(blobs.map(b => b.arrayBuffer().then(a => new Uint8Array(a))));
+      const dims = canvases.map(cv => [cv.width, cv.height]);
       const enc = new TextEncoder();
       const parts = [], offsets = [];
       let pos = 0;
@@ -20,25 +21,33 @@ function makePdf(canvas, quality) {
         if (stream) { put('stream\n'); put(stream); put('\nendstream\n'); }
         put('endobj\n');
       };
+      const N = canvases.length;
+      const pageIds = [], imgIds = [], cntIds = [];
+      let nid = 4;
+      for (let i = 0; i < N; i++) { imgIds.push(nid++); cntIds.push(nid++); pageIds.push(nid++); }
       put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
       obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
-      obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
-      obj(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + w + ' ' + h + '] ' +
-             '/Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
-      obj(4, '<< /Type /XObject /Subtype /Image /Width ' + w + ' /Height ' + h +
-             ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>', jpg);
-      const content = enc.encode('q\n' + w + ' 0 0 ' + h + ' 0 0 cm\n/Im0 Do\nQ\n');
-      obj(5, '<< /Length ' + content.length + ' >>', content);
+      obj(2, '<< /Type /Pages /Kids [' + pageIds.map(i => i + ' 0 R').join(' ') + '] /Count ' + N + ' >>');
+      for (let i = 0; i < N; i++) {
+        const [w, h] = dims[i], jpg = jpgs[i];
+        obj(pageIds[i], '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + w + ' ' + h + '] ' +
+            '/Resources << /XObject << /Im0 ' + imgIds[i] + ' 0 R >> >> /Contents ' + cntIds[i] + ' 0 R >>');
+        obj(imgIds[i], '<< /Type /XObject /Subtype /Image /Width ' + w + ' /Height ' + h +
+            ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>', jpg);
+        const content = enc.encode('q\n' + w + ' 0 0 ' + h + ' 0 0 cm\n/Im0 Do\nQ\n');
+        obj(cntIds[i], '<< /Length ' + content.length + ' >>', content);
+      }
       const xref = pos;
-      let x = 'xref\n0 6\n0000000000 65535 f \n';
-      for (let i = 1; i <= 5; i++) x += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+      const total = nid;
+      let x = 'xref\n0 ' + total + '\n0000000000 65535 f \n';
+      for (let i = 1; i < total; i++) x += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
       put(x);
-      put('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+      put('trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
       const out = new Uint8Array(pos);
       let o = 0;
       parts.forEach(p => { out.set(p, o); o += p.length; });
       resolve(new Blob([out], {type: 'application/pdf'}));
-    }, 'image/jpeg', quality || 0.92);
+    });
   });
 }
 G.SVP = {makePdf};

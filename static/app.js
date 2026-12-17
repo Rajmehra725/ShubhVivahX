@@ -55,6 +55,11 @@ function norm(o) {
   d.photoPos = {x:+((q.photoPos||{}).x ?? .5), y:+((q.photoPos||{}).y ?? .5), z:Math.min(2.5, Math.max(1, +((q.photoPos||{}).z) || 1))};
   d.vtpl = Math.max(0, Math.min(Math.max(0, VT.length - 1), +q.vtpl || 0));
   d.trans = ['crossfade','dip','slide','wipe','none'].includes(q.trans) ? q.trans : ((VT[d.vtpl]||{}).trans || 'crossfade');
+  d.multi = q.multi !== false;
+  d.page = Math.max(0, Math.min(4, +q.page || 0));
+  d.events = Array.isArray(q.events) && q.events.length ? q.events.slice(0, 5).map(e => ({n: String(e.n || ''), d: String(e.d || ''), p: String(e.p || '')})) : null;
+  const gm = GODS.find(x => x[0] === d.god);
+  d.godNameHi = gm ? gm[2] : ''; d.godNameEn = gm ? gm[1] : '';
   d.qr = (q.qr && typeof q.qr.text === 'string' && q.qr.text.trim())
     ? {text: q.qr.text.slice(0, 300), pos: ['br','bl','tr','tl'].includes(q.qr.pos) ? q.qr.pos : 'br',
        size: Math.min(.26, Math.max(.08, +q.qr.size || .16)), on: q.qr.on !== false}
@@ -110,6 +115,9 @@ function drawStatic(c, t) {
     const vt = VT[q.vtpl] || VT[0];
     const T2 = VD.total(q, vt);
     VD.renderFrame(c.getContext('2d'), c.width, c.height, vt, q, t == null ? Math.min(T2 * .2, T2 - .05) : t);
+  } else if (q.multi && D.renderPage) {
+    D.renderPage(c.getContext('2d'), c.width, c.height, q, T, q.page || 0);
+    p._rects = [];
   } else {
     D.render(c.getContext('2d'), c.width, c.height, q, T, null);
     p._rects = q._rects || [];
@@ -221,6 +229,11 @@ function panelHTML(isV) {
   <p class="hint">${L('qrHint')}</p>
 </section>
 
+<section class="sec"><h2>${L('pagesTitle')}</h2>
+  <label class="fld">${L('multiSet')}<select data-k="multi">${opt('on', L('multiOn'), p.multi ? 'on' : 'off')}${opt('off', L('multiOff'), p.multi ? 'on' : 'off')}</select></label>
+  <label class="fld">${L('showPage')}<select data-k="page">${[[0, L('pgCover')], [1, L('pgDeity')], [2, L('pgInvite')], [3, L('pgEvents')], [4, L('pgVenue')]].map(([i, t]) => opt(i, t, p.page)).join('')}</select></label>
+  <p class="hint">${L('pagesHint')}</p>
+</section>
 <section class="sec"><h2>${L('format')}</h2>
   ${isV ? '<label class="fld">' + L('quality') + '<select data-k="q">' + qOpts + '</select></label>'
         : '<label class="fld">' + L('size') + '<select data-k="size">' + sizeOpts + '</select></label>' +
@@ -324,6 +337,11 @@ function panelHTMLVideo() {
   <p class="hint">${L('qrHint')}</p>
 </section>
 
+<section class="sec"><h2>${L('pagesTitle')}</h2>
+  <label class="fld">${L('multiSet')}<select data-k="multi">${opt('on', L('multiOn'), p.multi ? 'on' : 'off')}${opt('off', L('multiOff'), p.multi ? 'on' : 'off')}</select></label>
+  <label class="fld">${L('showPage')}<select data-k="page">${[[0, L('pgCover')], [1, L('pgDeity')], [2, L('pgInvite')], [3, L('pgEvents')], [4, L('pgVenue')]].map(([i, t]) => opt(i, t, p.page)).join('')}</select></label>
+  <p class="hint">${L('pagesHint')}</p>
+</section>
 <section class="sec"><h2>${L('format')}</h2>
   <label class="fld">${L('videoFormat')}<select data-k="q">${qOpts}</select></label>
 </section>`;
@@ -478,7 +496,8 @@ function editor(isV) {
   const say = m => { const s = $('#st'); if (s) s.textContent = m; };
 
   const apply = (k, v) => {
-    if (k === 'scale' || k === 'ls' || k === 'lh' || k === 'tpl') v = +v;
+    if (k === 'scale' || k === 'ls' || k === 'lh' || k === 'tpl' || k === 'page') v = +v;
+    if (k === 'multi') v = v === 'on';
     if (k === 'tpl' && p.tpl === v) return;
     p[k] = v;
     if (k === 'tpl') { T = tplAt(v); Object.assign(p, tplFonts(T)); p.palId = ''; p.custom = null; const g = GOD_TPL[T.id]; if (g) { p.god = g; p.godSrc = godSrc(g); } panel.innerHTML = buildPanel(); wire(); }
@@ -647,7 +666,18 @@ function editor(isV) {
     if (pdfBtn) pdfBtn.onclick = async () => {
       drawStatic(cv); say(L('exporting'));
       try {
-        const blob = await window.SVP.makePdf(cv, .94);
+        let src = cv;
+        if (p.multi && D.renderPage) {
+          const q = project(), pages = [];
+          for (let i = 0; i < 5; i++) {
+            const c2 = document.createElement('canvas');
+            c2.width = cv.width; c2.height = cv.height;
+            D.renderPage(c2.getContext('2d'), c2.width, c2.height, q, T, i);
+            pages.push(c2);
+          }
+          src = pages;
+        }
+        const blob = await window.SVP.makePdf(src, .92);
         dl(blob, fn() + '.pdf');
         say(L('pdfDone') + ' · ' + (blob.size / 1048576).toFixed(1) + ' MB');
       } catch (e) { say(L('pdfFail')); }
